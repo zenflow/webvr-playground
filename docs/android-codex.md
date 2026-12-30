@@ -2,7 +2,7 @@
 
 ## Check the machine
 
-The [project skills](../AGENTS.md#project-skills) come with the clone. Check the tools you need from the shell Codex uses. Configure only missing tools, once per user.
+Check the tools you need from the shell Codex uses. Configure only missing tools, once per user.
 
 | Task | Check | Expected result |
 | --- | --- | --- |

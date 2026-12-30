@@ -6,19 +6,20 @@ The public WebXR Playground repository on GitHub is the source of truth. Check `
 
 On a fresh clone or when a tool is missing, [check the local setup](docs/android-codex.md#check-the-machine) for the task. Reuse existing tools and keep SDK paths and Codex settings outside the repository. If a tool is unavailable, run the checks you can and report what remains unverified. Desktop tests can run without Android tooling.
 
-## Project skills
+## Required skills
 
-Use the checked-in copies. If the client does not discover them, read the linked files directly.
+Before starting work, use manage-skills to load and follow
+the skills below. If unable, stop and tell me why.
 
-- Apply [Orchestrate Progress](.agents/skills/orchestrate-progress/SKILL.md) for coordination and its [GitHub workflow](.agents/skills/orchestrate-progress/references/github.md) for all repository work.
-- Apply [Ponytail](.agents/skills/ponytail/SKILL.md) to engineering work. Prefer the smallest complete solution. Check platform features and existing libraries before adding dependencies or building custom machinery.
-- Use [Spec-as-Source Development](.agents/skills/spec-as-source-development/SKILL.md) for requirements, design, implementation and verification.
-
-Keep the project copies, [Ponytail license](.agents/ponytail-LICENSE.txt) and [lockfile](skills-lock.json) together when [updating skills](https://github.com/zenflow/skills/blob/main/docs/project.md#update-skills).
+- `DietrichGebert/ponytail`
+- `zenflow/spec-as-source-development`
+- `zenflow/orchestrate-progress`
 
 ## Decisions and changes
 
 Read the [requirements](README.md#requirements) and [design](ARCHITECTURE.md) first. Record user decisions in the README before changing behavior. Flag proposed wording for review. The current play guide, tuning values, code and tests describe the implementation and do not establish additional requirements. Keep technical decisions in the architecture document.
+
+Check platform features and existing libraries before adding dependencies or building custom machinery.
 
 Check the base branch, related issues, PRs and checks. Reuse one issue per continuing outcome. Work on a branch from current `main` and review the whole diff before opening a PR. Leave verification evidence and outstanding decisions on the issue or PR. Obtain separate approval for merging and for publishing.
 
