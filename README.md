@@ -1,6 +1,6 @@
-# WebVR Playground
+# WebXR Playground
 
-[Play Cube Toss](https://webvr-playground.zenflow87.chatgpt.site/)
+[Play Cube Toss](https://webxr-playground.zenflow87.chatgpt.site/)
 
 An experiment in using your hands to play with a spinning cube in WebXR on Android XR. Open it in Chrome on your glasses or headset. You can also try it on a phone or desktop.
 
