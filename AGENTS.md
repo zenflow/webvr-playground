@@ -45,6 +45,14 @@ Open the [preview](http://127.0.0.1:8000/dist/) and the affected tests in isolat
 
 For immersive changes, check both hands on the target device. Try a fingertip hold and flick, early pinch, slow placement, moving release, out-of-view recall, catch and second throw. Check panel edits, recenter and exit/re-entry. Report hardware results separately. Simulation cannot establish real tracking accuracy, latency or stereo rendering.
 
+### Test a local build on Aura
+
+Run the [local server](README.md#run-locally) from the checkout under test. With the Aura connected and authorized for USB debugging, run `adb reverse --no-rebind tcp:8000 tcp:8000` in a second terminal. Open [the local playground](http://localhost:8000/dist/) in Chrome on the glasses. Remove only the mapping you created with `adb reverse --remove tcp:8000` when done.
+
+For [real-world collisions](README.md#real-world-collisions), start with the [depth diagnostic](ARCHITECTURE.md#planned-ar-collisions). Use a physical reference so the other person knows where to move. Compare repeated contacts with near misses for a broad surface, a passing hand and a shoe near the floor. Try opposite directions. Turn your head while the surface stays still. Record hits, misses, false hits, direction and noticeable lag separately for each case.
+
+If hardware is unavailable, finish and test the diagnostic locally. Give the user the exact launch steps and what to report. Keep unverified interactions pending. Once device results are available, implement the reliable subset and leave the rest marked planned. Cover contact, near misses, missing depth and recovery with synthetic frames. Recheck the supported interactions on Aura alongside the existing gestures.
+
 ## Publishing
 
 GitHub pushes do not deploy the [public playground](https://webxr-playground.zenflow87.chatgpt.site/). For an approved release, compare the latest site source with the last deployed revision before syncing the reviewed `dist/` tree into the existing site checkout. Preserve the site's `.openai/` configuration there. Keep hosting identifiers and credentials out of GitHub. Verify the deployed version at the existing URL.
