@@ -8,7 +8,7 @@ On a fresh clone or when a tool is missing, [check the local setup](docs/android
 
 ## Required skills
 
-Before starting work, use `manage-skills` to load and follow the skills that apply. If you can't, stop and explain why.
+Before starting work, use `manage-skills` to load and follow the skills that apply. If you can't, stop and explain why. See the [skill catalogue](https://github.com/zenflow/skills#readme) for setup.
 
 - `orchestrate-progress` for coordination and its GitHub workflow for all repository work.
 - `ponytail` for engineering. Check platform features and existing libraries before adding dependencies or building custom machinery.
