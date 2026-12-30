@@ -2,7 +2,9 @@
 
 ## Check the machine
 
-The [project skills](../AGENTS.md#project-skills) come with the clone. Check the tools you need from the shell Codex uses. Configure only missing tools, once per user.
+For agent work, install `manage-skills` and the [required skills](../AGENTS.md#required-skills) as personal skills once per environment. See the [skill catalogue](https://github.com/zenflow/skills#readme) for sources and installation instructions.
+
+Check the tools you need from the shell Codex uses. Configure only missing tools, once per user.
 
 | Task | Check | Expected result |
 | --- | --- | --- |

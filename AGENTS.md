@@ -6,15 +6,13 @@ The public WebXR Playground repository on GitHub is the source of truth. Check `
 
 On a fresh clone or when a tool is missing, [check the local setup](docs/android-codex.md#check-the-machine) for the task. Reuse existing tools and keep SDK paths and Codex settings outside the repository. If a tool is unavailable, run the checks you can and report what remains unverified. Desktop tests can run without Android tooling.
 
-## Project skills
+## Required skills
 
-Use the checked-in copies. If the client does not discover them, read the linked files directly.
+Before starting work, use `manage-skills` to load and follow the skills that apply. If you can't, stop and explain why.
 
-- Apply [Orchestrate Progress](.agents/skills/orchestrate-progress/SKILL.md) for coordination and its [GitHub workflow](.agents/skills/orchestrate-progress/references/github.md) for all repository work.
-- Apply [Ponytail](.agents/skills/ponytail/SKILL.md) to engineering work. Prefer the smallest complete solution. Check platform features and existing libraries before adding dependencies or building custom machinery.
-- Use [Spec-as-Source Development](.agents/skills/spec-as-source-development/SKILL.md) for requirements, design, implementation and verification.
-
-Keep the project copies, [Ponytail license](.agents/ponytail-LICENSE.txt) and [lockfile](skills-lock.json) together when [updating skills](https://github.com/zenflow/skills/blob/main/docs/project.md#update-skills).
+- `orchestrate-progress` for coordination and its GitHub workflow for all repository work.
+- `ponytail` for engineering. Check platform features and existing libraries before adding dependencies or building custom machinery.
+- `spec-as-source-development` for requirements, design, implementation and verification.
 
 ## Decisions and changes
 
