@@ -1,6 +1,6 @@
-# Working on WebVR Playground
+# Working on WebXR Playground
 
-Start from the latest relevant revision of [zenflow/webvr-playground](https://github.com/zenflow/webvr-playground). This public repository is the source of truth. Edit the modules in `dist/` directly. There is no build step.
+The public WebXR Playground repository on GitHub is the source of truth. Check `git remote get-url origin` and start from the latest relevant revision. Edit the modules in `dist/` directly. There is no build step.
 
 ## Project skills
 
@@ -35,4 +35,4 @@ For immersive changes, check both hands on the target device. Try a fingertip ho
 
 ## Publishing
 
-GitHub pushes do not deploy the [public playground](https://webvr-playground.zenflow87.chatgpt.site/). For an approved release, compare the latest site source with the last deployed revision before syncing the reviewed `dist/` tree into the existing site checkout. Preserve the site's `.openai/` configuration there. Keep hosting identifiers and credentials out of GitHub. Verify the deployed version at the existing URL.
+GitHub pushes do not deploy the [public playground](https://webxr-playground.zenflow87.chatgpt.site/). For an approved release, compare the latest site source with the last deployed revision before syncing the reviewed `dist/` tree into the existing site checkout. Preserve the site's `.openai/` configuration there. Keep hosting identifiers and credentials out of GitHub. Verify the deployed version at the existing URL.
