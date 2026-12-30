@@ -11,9 +11,9 @@ On a fresh clone or when a tool is missing, [check the local setup](docs/android
 Before starting work, use manage-skills to load and follow
 the skills below. If unable, stop and tell me why.
 
-- `ponytail`
-- `spec-as-source-development`
-- `orchestrate-progress`
+- `DietrichGebert/ponytail`
+- `zenflow/spec-as-source-development`
+- `zenflow/orchestrate-progress`
 
 ## Decisions and changes
 
