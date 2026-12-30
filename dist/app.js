@@ -1,8 +1,9 @@
 import * as T from './vendor/three.module.js';
 import { createPreview } from './preview.js?v=10';
-import { createImmersive } from './xr-scene.js?v=10';
+import { createImmersive } from './xr-scene.js?v=11';
 
 const $ = id => document.getElementById(id);
+const diagnoseDepth = new URLSearchParams(location.search).get('depth') === '1';
 const cube = new T.Mesh(
   new T.BoxGeometry(.25, .25, .25),
   new T.MeshStandardMaterial({metalness: .25, roughness: .32}),
@@ -12,7 +13,7 @@ const spin = new T.Vector3(18, 45, 9);
 let rotating = true, session = null, immersive = null, pending = false;
 
 const preview = createPreview($('stage'), cube, spin, () => rotating, announce);
-const hint = 'Drag the cube and release to throw.';
+let hint = diagnoseDepth ? 'Depth diagnostic · AR unavailable here' : 'Drag the cube and release to throw.';
 let restoreHint;
 function announce(text) {
   clearTimeout(restoreHint);
@@ -80,17 +81,25 @@ async function enter(mode) {
   announce('Opening immersive mode…');
   let requested;
   try {
-    requested = await navigator.xr.requestSession(mode, {
+    const options = {
       optionalFeatures: ['local-floor','dom-overlay','hand-tracking'],
       domOverlay: {root: $('overlay')},
-    });
+    };
+    if (diagnoseDepth && mode === 'immersive-ar') {
+      options.optionalFeatures.push('depth-sensing');
+      options.depthSensing = {
+        usagePreference: ['cpu-optimized'],
+        dataFormatPreference: ['float32', 'luminance-alpha'],
+      };
+    }
+    requested = await navigator.xr.requestSession(mode, options);
     immersive ??= createImmersive(new T.WebGLRenderer({antialias: true, alpha: true}), cube, spin, {
       get rotating() { return rotating; },
       resume: () => setRotating(true),
       status(text) {
         if ($('hands-status').textContent !== text) $('hands-status').textContent = text;
       },
-      syncSpin, exit: restorePreview,
+      syncSpin, exit: restorePreview, diagnoseDepth,
     });
     session = requested;
     preview.stop();
@@ -124,6 +133,10 @@ async function checkSupport() {
     try { return await navigator.xr.isSessionSupported(mode); } catch { return false; }
   }));
   $('ar').hidden = !ar;
+  if (diagnoseDepth && ar) {
+    hint = 'Depth diagnostic · Enter AR to test';
+    announce('');
+  }
   $('vr').hidden = !vr;
   $('vr').classList.toggle('primary', !ar);
   $('guide-button').hidden = ar || vr;

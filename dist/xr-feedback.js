@@ -34,22 +34,24 @@ export function createFeedback(scene, cube) {
   scene.add(label);
   let previous = '';
 
-  function showLabel(text, viewer, orientation) {
+  function showLabel(text, viewer, orientation, reading) {
     label.visible = !!text;
     if (!text) return;
-    if (text !== previous) {
-      previous = text;
+    const message = reading ? reading + '\n' + text : text;
+    if (message !== previous) {
+      previous = message;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.font = '500 32px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const width = Math.min(1020, ctx.measureText(text).width + 68);
+      const width = Math.min(1020, Math.max(ctx.measureText(text).width, reading ? ctx.measureText(reading).width : 0) + 68);
       ctx.fillStyle = 'rgba(7, 16, 35, .88)';
       ctx.beginPath();
-      ctx.roundRect(512 - width / 2, 11, width, 74, 37);
+      ctx.roundRect(512 - width / 2, reading ? 0 : 11, width, reading ? 96 : 74, 37);
       ctx.fill();
       ctx.fillStyle = 'white';
-      ctx.fillText(text, 512, 50, 950);
+      if (reading) ctx.fillText(reading, 512, 29, 950);
+      ctx.fillText(text, 512, reading ? 68 : 50, 950);
       map.needsUpdate = true;
     }
     label.position.set(0, .235, -1.08).applyQuaternion(orientation).add(viewer);

@@ -1,6 +1,6 @@
 # Cube Toss architecture
 
-The [requirements](README.md#requirements) describe what players should be able to do. Sections marked **Planned** describe future work. Distances, timing and colour choices are tuning values.
+The [requirements](README.md#requirements) describe what players should be able to do. Distances, timing and colour choices are tuning values.
 
 ## Rendering and input
 
@@ -21,13 +21,15 @@ The [requirements](README.md#requirements) describe what players should be able 
 
 [spin.js](dist/spin.js) integrates constant world-space angular velocity. [touch-spin.js](dist/touch-spin.js) turns tangential fingertip motion into spin, capped at 720°/s. The first touching fingertip controls a drag. Lifting allows coasting. Losing tracking stops the drag.
 
-## Planned AR collisions
+## AR collisions
 
-**Validate depth first.** Before adding a physics dependency, test the [planned interactions](README.md#real-world-collisions) on Aura. In [app.js](dist/app.js), request [WebXR depth sensing](https://immersive-web.github.io/depth-sensing/) as an optional feature of `immersive-ar`. Prefer CPU-readable samples. Add an opt-in diagnostic to [the XR scene](dist/xr-scene.js) that shows depth availability, candidate contacts and any measured direction of motion without changing the cube's trajectory. If no contacts are reliable, keep the existing motion code.
+**Validate depth first.** For the [diagnostic](README.md#test-depth-on-aura), [app.js](dist/app.js) requests optional CPU [WebXR depth sensing](https://immersive-web.github.io/depth-sensing/) in AR. [The XR scene](dist/xr-scene.js) displays observations after the usual motion update. The diagnostic has no control over the cube.
 
-**Use one contact test.** Sample a small region around the cube, including the space it crosses between frames. Use each sampled view's projection, depth mapping and pose to compare surfaces in the cube's local XR reference space. Check that the surface actually intersects the cube in 3D. Combine duplicate observations of the same contact. Estimate motion only from consistent samples across frames. Discard stale history on tracking loss, recenter or session change.
+**Use one contact test.** [xr-depth.js](dist/xr-depth.js) samples a small grid around the cube and along its path between frames. Project into each eye and let `getDepthInMeters` map normalized view coordinates into the depth buffer. Reconstruct samples in local XR space, exclude the known floor and test against the rotated cube. Require several points in one patch before combining both eyes into one candidate.
 
-**Let the engine handle free motion.** Once device tests establish which contacts are usable, choose an existing lightweight 3D rigid-body engine that can ship with the static site. Delegate gravity, friction, spin and collision response to it. Represent surfaces with simple colliders. Supply surface velocity only when measured reliably. A moving contact can wake a resting cube. Avoid double-counting the floor, the player's tracked hands or the same impact across frames.
+Estimate direction from consistent shifts of the contact centre while the cube and viewing direction stay steady. A moving cube can sweep across a stationary surface and a head turn can clip one side of it. Discard motion history on tracking gaps, recenter, grab, recall and session changes.
+
+**Planned response.** Once device tests establish which contacts are usable, choose an existing lightweight 3D rigid-body engine that can ship with the static site. If no contacts are reliable, keep the existing motion code. Delegate gravity, friction, spin and collision response to the engine. Represent surfaces with simple colliders. Supply surface velocity only when measured reliably. A moving contact can wake a resting cube. Avoid double-counting the floor, the player's tracked hands or the same impact across frames.
 
 Keep gesture decisions in [cube-motion.js](dist/cube-motion.js). A held or returning cube follows the gesture. On release, transfer its pose, throw velocity and spin once. Keep the existing floating placement, touch and spin controls. Only one system should advance the cube at a time. With no usable depth, omit environmental contacts. VR and the flat preview remain playable independently of depth.
 

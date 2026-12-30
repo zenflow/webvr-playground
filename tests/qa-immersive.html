@@ -44,9 +44,13 @@ const session=Object.assign(new EventTarget(),{
   inputSources:[source],domOverlayState:{type:'screen'},visibilityState:'visible',
   requestReferenceSpace:async()=>floor
 });
+let reads=0;
+const camera=new T.PerspectiveCamera(90,1,.01,100);
+const view={projectionMatrix:camera.projectionMatrix.elements,transform:{matrix:camera.matrix.elements}};
 const frame={
   session,
-  getViewerPose:()=>({transform:{position:viewer,orientation:identity}}),
+  getViewerPose:()=>({transform:{position:viewer,orientation:identity},views:[view]}),
+  getDepthInformation:()=>{reads++;return null;},
   getPose:target=>({transform:{position:target===floor?new T.Vector3(0,-1.6,0):point,orientation:identity}}),
   getJointPose(name){
     if(!visible)return null;
@@ -95,13 +99,29 @@ try {
   check(Math.abs(cube.position.x-1.1)<.001,'Recenter after moving');
   xr.dispatchEvent(new Event('sessionend'));
   check(!renderFrame && exited===1,'Session cleanup');
+  check(reads===0,'Ordinary AR does not read depth');
+  controls.diagnoseDepth=true;
   session.domOverlayState=null;
   session.requestReferenceSpace=async()=>{throw Error('floor unavailable');};
   await app.start('immersive-vr',session);
   tick();
   check(scene.background?.isColor && scene.children.some(o=>o.visible && o.material?.map?.image?.width===1024),'VR restart with in-scene guidance and no floor space');
   xr.dispatchEvent(new Event('sessionend'));
-  check(!renderFrame && exited===2,'No duplicate session listener');
+  check(!renderFrame && exited===2 && reads===0,'VR ignores the diagnostic and exits once');
+  session.domOverlayState={type:'screen'};
+  session.enabledFeatures=['depth-sensing','hand-tracking'];
+  viewer.x=0;
+  await app.start('immersive-ar',session);
+  tick();
+  const label=scene.children.find(o=>o.visible && o.material?.map?.image?.width===1024);
+  check(reads===1 && label && text.includes('hands'),'AR shows the diagnostic alongside guidance when depth is missing');
+  const version=label.material.map.version;
+  frame.getDepthInformation=()=>({width:160,height:160,getDepthInMeters:()=>.65});
+  tick(5);
+  check(label.material.map.version>version && cube.position.distanceTo(new T.Vector3(0,-.1,-.65))<.001,
+    'Depth recovers and updates the label without pushing the cube');
+  xr.dispatchEvent(new Event('sessionend'));
+  check(!label.visible && !renderFrame && exited===3,'Session cleanup hides the diagnostic');
   result.textContent='PASS';
 } catch(error) {result.textContent='FAIL — '+error.message;console.error(error);}
 </script>

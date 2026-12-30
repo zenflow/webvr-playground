@@ -18,7 +18,7 @@ The wording of these existing requirements is a draft for review.
 
 ### Real-world collisions
 
-**Planned for AR on XREAL Aura.** A person in view can interact with the cube without wearing or holding a device. Only the player wearing the glasses sees the cube.
+**In progress for AR on XREAL Aura.** Start with the [depth diagnostic](#test-depth-on-aura). The interactions below remain planned until verified on the glasses. A person in view can interact with the cube without wearing or holding a device. Only the player wearing the glasses sees the cube.
 
 | Interaction | What the player should see |
 | --- | --- |
@@ -53,3 +53,11 @@ python3 -m http.server 8000 --bind 127.0.0.1
 Open [the preview](http://127.0.0.1:8000/dist/) on the same computer. Use the [local headset instructions](AGENTS.md#test-a-local-build-on-aura) to try unpublished changes on the glasses. The HTTPS link above runs the published version.
 
 See [architecture](ARCHITECTURE.md) for the current design, dependencies and limitations, and [AGENTS.md](AGENTS.md#verification) for verification instructions.
+
+### Test depth on Aura
+
+With [ADB connected](AGENTS.md#test-a-local-build-on-aura), open [the depth diagnostic](http://localhost:8000/dist/?depth=1) in Chrome on Aura and choose **Enter AR**. Only this mode requests depth. The cube still follows the usual game physics.
+
+Look for the depth resolution and **clear**. **Contact** counts a possible intersection once while it continues. The count and last direction remain visible when the cube is clear. A dash means the direction is unknown. Hold your head still to test direction. The diagnostic pauses during grabs and recalls. Recenter to reset the count. If depth is unavailable or samples are missing, report the exact message.
+
+Mark the cube's position for a helper. Keep your hands clear. Try repeated passes through and just beside the cube with a broad surface, a hand and a shoe near the floor. Reverse direction, try moving toward you and turn your head with the surface still. Also try throwing the cube through a broad surface. Report hits, misses, false contacts, direction and lag for each case.
