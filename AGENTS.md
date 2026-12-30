@@ -11,13 +11,15 @@ On a fresh clone or when a tool is missing, [check the local setup](docs/android
 Before starting work, use manage-skills to load and follow
 the skills below. If unable, stop and tell me why.
 
-- `orchestrate-progress` for coordination and its GitHub workflow for all repository work.
-- `ponytail` for engineering. Check platform features and existing libraries before adding dependencies or building custom machinery.
-- `spec-as-source-development` for requirements, design, implementation and verification.
+- `ponytail`
+- `spec-as-source-development`
+- `orchestrate-progress`
 
 ## Decisions and changes
 
 Read the [requirements](README.md#requirements) and [design](ARCHITECTURE.md) first. Record user decisions in the README before changing behavior. Flag proposed wording for review. The current play guide, tuning values, code and tests describe the implementation and do not establish additional requirements. Keep technical decisions in the architecture document.
+
+Check platform features and existing libraries before adding dependencies or building custom machinery.
 
 Check the base branch, related issues, PRs and checks. Reuse one issue per continuing outcome. Work on a branch from current `main` and review the whole diff before opening a PR. Leave verification evidence and outstanding decisions on the issue or PR. Obtain separate approval for merging and for publishing.
 
