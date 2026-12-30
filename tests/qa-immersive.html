@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Immersive interaction checks</title>
+<link rel="stylesheet" href="../dist/style.css">
+<style>body{padding:24px}li{margin:6px}</style>
+<h1>Simulated XR frames</h1>
+<p>Real Three.js scene and hand assets, synthetic poses and renderer. No GPU or headset required.</p>
+<ol></ol>
+<h2 id="result">Running…</h2>
+<script type="module">
+import * as T from '../dist/vendor/three.module.js';
+import { createImmersive } from '../dist/xr-scene.js';
+import { JOINT_NAMES } from '../dist/gloves.js';
+
+const result=document.getElementById('result');
+function check(ok, message) {
+  if(!ok) throw Error(message);
+  const li=document.createElement('li');
+  li.textContent=message;
+  document.querySelector('ol').appendChild(li);
+}
+const xr=Object.assign(new EventTarget(),{
+  setReferenceSpaceType() {}, getReferenceSpace(){return space;}, async setSession() {}
+});
+let scene, renderFrame, time=0, exited=0, text='';
+const renderer={
+  xr, setClearColor(){},
+  setAnimationLoop(fn){renderFrame=fn;},
+  render(next){scene=next; scene.updateMatrixWorld(true);}
+};
+const space={},floor={},viewer=new T.Vector3(),identity=new T.Quaternion();
+const cube=new T.Mesh(new T.BoxGeometry(.25,.25,.25),new T.MeshStandardMaterial());
+const spin=new T.Vector3(18,45,9);
+const controls={rotating:true,syncSpin(){},exit(){exited++;},status(value){text=value;}};
+const app=createImmersive(renderer,cube,spin,controls);
+const point=new T.Vector3(0,-.1,-.50);
+let gap=.075, visible=true;
+const source={
+  hand:new Map(JOINT_NAMES.map(j=>[j,j])), handedness:'right',
+  targetRaySpace:{},
+};
+const session=Object.assign(new EventTarget(),{
+  inputSources:[source],domOverlayState:{type:'screen'},visibilityState:'visible',
+  requestReferenceSpace:async()=>floor
+});
+const frame={
+  session,
+  getViewerPose:()=>({transform:{position:viewer,orientation:identity}}),
+  getPose:target=>({transform:{position:target===floor?new T.Vector3(0,-1.6,0):point,orientation:identity}}),
+  getJointPose(name){
+    if(!visible)return null;
+    const position=point.clone();
+    if(name==='index-finger-tip')position.x+=gap/2;
+    else if(name==='thumb-tip')position.x-=gap/2;
+    else position.y-=.1;
+    return {transform:{position,orientation:identity},radius:.009};
+  }
+};
+function tick(n=1) {for(let i=0;i<n;i++)renderFrame(time+=1000/60,frame);}
+function event(name){ session.dispatchEvent(Object.assign(new Event(name),{frame,inputSource:source})); }
+const color=()=>cube.material.color.getHex();
+try {
+  await app.start('immersive-ar',session);
+  tick();
+  check(cube.position.distanceTo(new T.Vector3(0,-.1,-.65))<.001,'AR placement in local space');
+  check(color()===0x22dfc5 && text.includes('Pinch'),'Ready cue with a tracked hand');
+  for(let i=0;i<50 && !scene.children.some(o=>o.isGroup && o.visible);i++){
+    await new Promise(resolve=>setTimeout(resolve,50));
+    tick();
+  }
+  check(scene.children.some(o=>o.isGroup && o.visible),'Glove skin attached to tracked poses');
+  gap=.039;
+  event('selectstart');tick();
+  check(color()===0xffbb4b && text.includes('throw'),'Native pinch acquires the cube');
+  visible=false;tick();visible=true;tick();
+  check(color()===0xffbb4b,'Grip survives a missed frame');
+  const origin=cube.position.clone();
+  for(let i=0;i<8;i++){point.z-=.035;tick();}
+  check(Math.abs(cube.position.z-origin.z+.28)<.001,'Cube follows the hand');
+  gap=.08;
+  event('select');event('selectend');tick(15);
+  check(cube.position.z<-1.3 && text.includes('recall'),'Release launches a real throw');
+  point.set(.05,-.1,-.53);tick();
+  gap=.024;tick();
+  point.z+=.12;tick();
+  check(color()===0x9482ff,'Pull initiates recall during flight');
+  tick(52);
+  check(color()===0xffbb4b && cube.position.distanceTo(point)<.25,'Pinch catches returning cube');
+  gap=.08;tick(20);
+  check(color()!==0xffbb4b && cube.position.distanceTo(point)<.25,'Release after catching leaves cube in reach');
+  visible=false;
+  viewer.x=1.1;
+  app.recenter();tick();
+  check(Math.abs(cube.position.x-1.1)<.001,'Recenter after moving');
+  xr.dispatchEvent(new Event('sessionend'));
+  check(!renderFrame && exited===1,'Session cleanup');
+  session.domOverlayState=null;
+  session.requestReferenceSpace=async()=>{throw Error('floor unavailable');};
+  await app.start('immersive-vr',session);
+  tick();
+  check(scene.background?.isColor && scene.children.some(o=>o.visible && o.material?.map?.image?.width===1024),'VR restart with in-scene guidance and no floor space');
+  xr.dispatchEvent(new Event('sessionend'));
+  check(!renderFrame && exited===2,'No duplicate session listener');
+  result.textContent='PASS';
+} catch(error) {result.textContent='FAIL — '+error.message;console.error(error);}
+</script>
+</html>

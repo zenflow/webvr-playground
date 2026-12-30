@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050b18">
+  <meta name="description" content="Grab, throw and recall a floating cube with tracked hands in WebXR. Try it with a mouse or touch in the interactive preview.">
+  <title>WebVR Playground · Cube Toss</title>
+  <link rel="stylesheet" href="./style.css?v=10">
+</head>
+<body>
+  <div id="overlay">
+    <main id="preview">
+      <header>
+        <h1><svg class="logo" viewBox="0 0 36 40" aria-hidden="true">
+          <path d="M18 1 35 10.5 18 20 1 10.5Z" fill="#a3e6ff"/>
+          <path d="M1 12.5 17 21.5V39L1 30Z" fill="#398bff"/>
+          <path d="M35 12.5 19 21.5V39L35 30Z" fill="#67c4ff"/>
+          <path d="M18 6 26 10.5 18 15 10 10.5Z" fill="#286ad4"/>
+        </svg><span>WebVR <b>Playground</b></span><small>v10</small></h1>
+        <nav aria-label="Cube controls">
+          <button id="pause" aria-label="Pause rotation" title="Pause rotation" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-shape" d="M8 5v14M16 5v14"/><path class="play-shape" d="m7 4 13 8-13 8z"/></svg>
+          </button>
+          <button id="spin-button" aria-expanded="false" aria-controls="settings" aria-label="Spin controls">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="2.8"/><circle cx="15" cy="17" r="2.8"/></svg>
+            <span>Spin controls</span>
+          </button>
+        </nav>
+        <section id="settings" hidden aria-label="Spin controls">
+          <h2>Spin controls</h2>
+          <p>Degrees per second</p>
+          <div class="spin-fields">
+            <label>X<input id="spin-x" type="number" value="18" min="-720" max="720" step="any" inputmode="decimal"></label>
+            <label>Y<input id="spin-y" type="number" value="45" min="-720" max="720" step="any" inputmode="decimal"></label>
+            <label>Z<input id="spin-z" type="number" value="9" min="-720" max="720" step="any" inputmode="decimal"></label>
+          </div>
+          <div class="row"><output id="spin-speed"></output><button id="reset-spin">Reset spin</button></div>
+        </section>
+      </header>
+
+      <div id="scene">
+        <canvas id="stage" tabindex="0" aria-label="Interactive cube. Drag and release to throw. Use arrow keys to toss and Space to recall."></canvas>
+      </div>
+
+      <section class="controls" aria-label="Play options">
+        <p id="status" role="status">Checking XR support…</p>
+        <div class="actions">
+          <button id="ar" class="primary" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5m9-10 5 3v6l-5 3-5-3V9zM7 9l5 3 5-3m-5 3v6"/></svg>Enter AR</button>
+          <button id="vr" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16c1 0 2 1 2 3v6c0 2-1 3-3 3h-2c-3 0-3-4-5-4s-2 4-5 4H5c-2 0-3-1-3-3V9c0-2 1-3 2-3Z"/><path d="M7 10v2m10-2v2"/></svg>Enter VR</button>
+          <button id="recall" class="primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.6 7M4 4v6h6"/></svg>Recall cube</button>
+          <button id="guide-button" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16c1 0 2 1 2 3v6c0 2-1 3-3 3h-2c-3 0-3-4-5-4s-2 4-5 4H5c-2 0-3-1-3-3V9c0-2 1-3 2-3Z"/><path d="M7 10v2m10-2v2"/></svg>Play in XR</button>
+        </div>
+      </section>
+
+      <section class="gestures" aria-label="Hand gestures in XR">
+        <div>
+          <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M13 37c-3-3-5-7-5-11v-4a3 3 0 0 1 6 0v2-5a3 3 0 0 1 6 0v3-5a3 3 0 0 1 6 0v4-8c0-6-9-6-9-2 0 2 2 3 4 3h1M26 21l5-7c2-3 7-1 5 3l-4 10c-1 4-3 7-6 10"/><path class="light" d="M8 15H4m7-6L8 6m9-2V1"/></svg>
+          <div><h2>Grab</h2><p>Pinch the cube</p></div>
+        </div>
+        <div>
+          <svg viewBox="0 0 44 44" aria-hidden="true"><path d="m21 13 10-5.5L41 13v11L31 29.5 21 24zM21 13l10 5.5L41 13m-10 5.5v11"/><path class="light" d="m3 29 12-7M8 35l11-6m-1 8 6-3"/></svg>
+          <div><h2>Throw</h2><p>Swing and release</p></div>
+        </div>
+        <div>
+          <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M36 22c5-8-2-15-11-13C13 11 5 24 8 35m-5-7 5 7 7-6"/><path class="light" d="m23 25 7-4 7 4v8l-7 4-7-4zM23 25l7 4 7-4m-7 4v8"/></svg>
+          <div><h2>Recall</h2><p>Pinch and pull toward you</p></div>
+        </div>
+      </section>
+    </main>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">Play in XR</h2>
+      <p>Open this page in Chrome on your XR glasses or headset. Choose <b>Enter AR</b> or <b>Enter VR</b> and allow hand tracking.</p>
+      <p>Line up your thumb and index finger with the cube. When it turns mint, pinch to grab. A gold cube is in your hand.</p>
+      <p>Release during a swing to throw. Pinch the air and pull toward yourself to recall. Keep pinching to catch.</p>
+      <form method="dialog"><button class="primary">Got it</button></form>
+    </dialog>
+    <div class="xr-tools"><p id="hands-status" role="status"></p><div>
+      <button id="recenter">Recenter cube</button><button id="exit">Exit XR</button>
+    </div></div>
+  </div>
+  <noscript>Enable JavaScript to play.</noscript>
+  <script type="module" src="./app.js?v=10"></script>
+</body>
+</html>

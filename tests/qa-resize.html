@@ -1,0 +1,38 @@
+<!doctype html><html><head><link rel="stylesheet" href="../dist/style.css"></head><body><p id="result">Testing form and keypad transitions…</p><p id="gpu"></p><div id="pictures" style="display:flex;gap:20px"></div><script type="module">
+import * as T from '../dist/vendor/three.module.js';
+import {createSpinPanel} from '../dist/xr-spin-panel.js';
+const spin=new T.Vector3(18,45,9),scene=new T.Scene(),panel=createSpinPanel(scene,()=>spin,(a,v)=>spin[a]=v);
+panel.place(new T.Vector3(),new T.Quaternion());
+const mesh=scene.children.find(c=>c.geometry?.type==='PlaneGeometry');
+const form=document.querySelector('.xr-form');
+let renderer=null;
+try{renderer=new T.WebGLRenderer();renderer.setSize(640,640);document.body.appendChild(renderer.domElement);document.querySelector('#gpu').textContent='GPU rendering available';}catch{document.querySelector('#gpu').textContent='GPU unavailable here; testing actual HTML paints, textures, and XR ray interactions.';}
+const camera=new T.PerspectiveCamera(70,1,.01,100);
+function render(){if(renderer){renderer.render(scene,camera);if(renderer.getContext().getError())throw Error('WebGL upload error');}}
+const wait=()=>new Promise(r=>setTimeout(r,100));
+async function settled(previous){for(let i=0;i<50;i++){await wait();if(mesh.material.map!==previous&&mesh.material.map.image?.width){await wait();render();return;}}throw Error('Paint did not complete');}
+function capture(label){const box=document.createElement('div');box.textContent=label;const img=document.createElement('img');img.src=mesh.material.map.image.toDataURL();img.style.width='320px';img.style.display='block';box.appendChild(img);document.querySelector('#pictures').appendChild(box);}
+async function click(selector){
+ const el=form.querySelector(selector),root=form.getBoundingClientRect(),r=el.getBoundingClientRect();
+ const x=(r.left+r.width/2-root.left)/root.width,y=(r.top+r.height/2-root.top)/root.height;
+ mesh.updateMatrixWorld(true);
+ const point=new T.Vector3((x-.5)*.58,(.5-y)*mesh.geometry.parameters.height,0).applyMatrix4(mesh.matrixWorld);
+ const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,-1),point.normalize());
+ const previous=mesh.material.map;
+ panel.select({frame:{getPose:()=>({transform:{position:new T.Vector3(),orientation:q}})},inputSource:{targetRaySpace:{}}},{});
+ await settled(previous);
+}
+const assert=(v,m)=>{if(!v)throw Error(m)};
+try{
+ await settled(null);const original=mesh.material.map;capture('Initial form');
+ await click('input[type=number][data-axis=x]');const keypad=mesh.material.map;
+ assert(keypad.source!==original.source,'Texture source reused');assert(keypad.image.height!==original.image.height,'No keypad resize');capture('Number pad');
+ for(const key of ['Clear','5','0','Apply'])await click(`[data-key="${key}"]`);
+ assert(spin.x===50,'Numeric edit failed');
+ await click('[data-axis=x][data-change="1"]');assert(spin.x===55,'Plus stopped working');
+ await click('input[type=number][data-axis=y]');await click('[data-cancel]');
+ await click('[data-axis=y][data-change="-1"]');assert(spin.y===40,'Minus stopped working after cancel');
+ capture('Back to form: buttons work');
+ document.querySelector('#result').textContent='PASS: resized keypad, edit/apply, cancel, and subsequent +/− controls.';
+}catch(e){document.querySelector('#result').textContent='FAIL: '+e.message;console.error(e)}
+</script></body></html>
