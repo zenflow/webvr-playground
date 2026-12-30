@@ -6,13 +6,31 @@ An experiment in using your hands to play with a spinning cube in WebXR on Andro
 
 ## Requirements
 
-These are the product decisions behind the playground. The wording is a draft for review.
+### Current interactions
+
+The wording of these existing requirements is a draft for review.
 
 - **See the cube and your hands.** Start with a rotating cube a few feet in front of you. Show gloves that follow your tracked hands.
 - **Control the spin.** Hold a fingertip against the cube to stop it spinning. Flick the cube and it continues to spin in the direction of the flick.
 - **Adjust the numbers.** Show the values that define the spin and let the player edit them, including in AR and VR. Keep the controls to one side so they leave the cube clear.
 - **Grab and throw.** Pinch the cube to pick it up. Move your hand while holding it, then release during a throw to send the cube in the direction of the swing.
 - **Bring it back.** After a throw, pinch and pull toward yourself to bring the cube back within reach. You can grab and throw it again.
+
+### Real-world collisions
+
+**Planned for AR on XREAL Aura.** A person in view can interact with the cube without wearing or holding a device. Only the player wearing the glasses sees the cube.
+
+| Interaction | What the player should see |
+| --- | --- |
+| Bounce | A thrown cube rebounds when it hits a person or another solid surface in view. |
+| Swat | A hand striking the cube sends it in the direction of the swat, including back toward the player. |
+| Kick | A foot can send a resting cube across the floor or redirect a moving cube. |
+
+A near miss or a turn of the player's head alone should leave the cube's motion unchanged. Grabbing and pinch-and-pull recall still take priority.
+
+Use only the depth data WebXR supplies for the surroundings. Keep the interactions that work reliably on the glasses. If only broad surfaces register, limit this phase to rebounds. If depth is unavailable or unreliable, keep the existing game playable.
+
+Defer interactions that require the app to process camera images, run computer vision or track the other person's body. This phase excludes catching or throwing by the other person, multiplayer networking and room reconstruction.
 
 ## Playing the current version
 
@@ -32,6 +50,6 @@ The files in [dist/](dist/) run as served. No build or package installation is n
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the preview](http://127.0.0.1:8000/dist/) on the same computer. On a headset, use the HTTPS site linked above.
+Open [the preview](http://127.0.0.1:8000/dist/) on the same computer. Use the [local headset instructions](AGENTS.md#test-a-local-build-on-aura) to try unpublished changes on the glasses. The HTTPS link above runs the published version.
 
 See [architecture](ARCHITECTURE.md) for the current design, dependencies and limitations, and [AGENTS.md](AGENTS.md#verification) for verification instructions.
