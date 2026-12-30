@@ -1,33 +1,37 @@
 # WebVR Playground
 
-Cube Toss is a buildless WebXR playground. The entry point is `dist/index.html`. Serve the static directory over HTTPS for a headset. The preview uses a 2D canvas to project the same 3D cube and works without WebGL. Immersive sessions use Three.js and WebGL.
+[Play Cube Toss](https://webvr-playground.zenflow87.chatgpt.site/)
 
-## Play
+An experiment in using your hands to play with a spinning cube in WebXR on Android XR. Open it in Chrome on your glasses or headset. You can also try it on a phone or desktop.
 
-- In a browser, drag and release to throw. Use **Recall cube** to return it. With the canvas focused, use the arrow keys to toss and Space to recall.
-- Choose **Enter AR** or **Enter VR** on an XR device. The 25 cm cube starts 65 cm ahead and 10 cm down. AR keeps the background transparent. VR uses a dark background.
-- Bring either hand to the cube or line up the fingers with it. A small ring marks the midpoint between thumb and index finger. Mint means ready, gold means held and violet means returning.
-- Pinch to grab, turn your wrist to rotate, then release slowly to place or during a swing to throw. Touching with one fingertip still stops, drags and flicks the spin.
-- Pinch in empty space and pull about 9 cm toward yourself within a second to recall, even in flight or out of view. Keep pinching to catch. Opening early leaves the cube at the last return target.
-- Use **Recenter cube** on the spin panel or optional DOM overlay to start again from the current viewpoint. Use **Exit XR** or the browser's own controls to leave.
+## Requirements
 
-## Input and motion
+These are the product decisions behind the playground. The wording is a draft for review.
 
-The hand meshes use all 25 joints. Pinching only needs the thumb and index tips. Raw joint measurements and native select events feed the same grip. The device ray and the line from the viewer through the fingertips both work for the nearby floating cube. For distant throws, the pull gesture works independently of aim. Spin-panel selection is kept separate from grabbing.
+- **See the cube and your hands.** Start with a rotating cube a few feet in front of you. Show gloves that follow your tracked hands.
+- **Control the spin.** Hold a fingertip against the cube to stop it spinning. Flick the cube and it continues to spin in the direction of the flick.
+- **Adjust the numbers.** Show the values that define the spin and let the player edit them, including in AR and VR. Keep the controls to one side so they leave the cube clear.
+- **Grab and throw.** Pinch the cube to pick it up. Move your hand while holding it, then release during a throw to send the cube in the direction of the swing.
+- **Bring it back.** After a throw, pinch and pull toward yourself to bring the cube back within reach. You can grab and throw it again.
 
-The detector closes at 33 mm and reopens above 47 mm unless the runtime reports a native action. A grip survives short dropouts up to 145 ms. Extended tracking loss, cancellation and implausible pose changes release without throwing. An oriented box is used for reach and floor contact. Throws follow gravity and bounce on the XR floor, estimated at 1.55 m below the initial viewer pose if floor tracking is unavailable. Walls and furniture are not tracked.
+## Playing the current version
 
-Angular velocity is constant in world space. The X/Y/Z controls accept signed degrees per second. A fingertip drag uses tangential velocity with a 720°/s limit. The 3D panel to the right supports steps, sliders, exact decimal entry, zero spin and recentering. It renders the HTML form to a texture. A repaint replaces and disposes the previous texture so keypad resizing never resizes immutable GPU storage.
+Choose **Enter AR** or **Enter VR** and allow hand tracking. A ring marks the pinch point between your thumb and index finger. Reach for the cube or line up your fingers with it. Mint means ready, gold means held and violet means returning.
 
-## Verification
+Turn your wrist to rotate the held cube. Release with your hand still to leave it in place. To recall it, pinch in empty space and pull about 9 cm toward yourself within a second. This works in flight and out of view. Keep pinching to catch it, or open early to leave it at the return target.
 
-Run `node --test tests/*.test.mjs` for motion, input, spin, glove and texture regressions. Serve the repository root locally for the two browser checks.
+Use the panel on your right to edit X, Y and Z in degrees per second or **Recenter cube** to place it in front of you again. Use **Exit XR** when available or the browser's exit control.
 
-- `tests/qa-immersive.html` drives the production XR scene with synthetic joint poses, select events and a test renderer. It exercises hand model loading, placement, grip, release, recall, catch, recenter and session cleanup.
-- `tests/qa-resize.html` checks the actual HTML panel, simulated rays, keypad resizing, apply, cancel and follow-up edits.
+In the flat preview, drag and release to throw. Choose **Recall cube** to bring it back. With the canvas focused, use the arrow keys to toss and Space to recall.
 
-On a headset, verify both hands, early pinch, a slow placement, a moving release, an out-of-view return and a second throw. Check panel selection and exit/re-entry. Automated tests cannot measure hand-tracker accuracy, latency or stereo rendering.
+## Run locally
 
-## Dependencies
+The files in [dist/](dist/) run as served. No build or package installation is needed. From the repository root, start a local server with Python 3.
 
-The site uses vendored Three.js 0.180.0, GLTFLoader, BufferGeometryUtils, hand models from `@webxr-input-profiles/assets` 1.0.20 and `three-html-render` 0.2.1. Licenses are in `dist/vendor/` and `dist/models/hands/`. No CDN requests or installation are required.
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [the preview](http://127.0.0.1:8000/dist/) on the same computer. On a headset, use the HTTPS site linked above.
+
+See [architecture](ARCHITECTURE.md) for the current design, dependencies and limitations, and [AGENTS.md](AGENTS.md#verification) for verification instructions.

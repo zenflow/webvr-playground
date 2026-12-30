@@ -1,0 +1,28 @@
+{
+  "skills": {
+    "orchestrate-progress": {
+      "commit": "87d163034ce17a4b59a4bb5087b12d0e978ecbe0",
+      "computedHash": "21a845cae9e58c4dd628fc00c87ff27e3e490a7c329a4f77ffa87ecf3387cca5",
+      "ref": "stable",
+      "skillPath": "skills/orchestrate-progress/SKILL.md",
+      "source": "zenflow/orchestrate-progress",
+      "sourceType": "github"
+    },
+    "ponytail": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "spec-as-source-development": {
+      "commit": "a2eae4e82a9624c37518ab310fc8a3fb06a1d30c",
+      "computedHash": "dd7579e84bedcb43009a59891c4a7a47ce0f9fd257dc26e4da9a2f4200ec156a",
+      "ref": "stable",
+      "skillPath": "skills/spec-as-source-development/SKILL.md",
+      "source": "zenflow/spec-as-source-development",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
